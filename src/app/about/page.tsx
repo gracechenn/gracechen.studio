@@ -3,7 +3,20 @@ import Image from "next/image";
 import { PageShell } from "@/components/PageShell";
 import { SparkleTrail } from "@/components/SparkleTrail";
 
-export const metadata: Metadata = { title: "About" };
+const description =
+  "Grace Chen (b. 2002, Canada) is an oil painter and designer in New York City, with a BA in Visual Arts and Computer Science from Brown University. Read more.";
+
+export const metadata: Metadata = {
+  title: "About",
+  description,
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About · Grace Chen",
+    description,
+    url: "/about",
+    images: [{ url: "/assets/about/portrait.jpg", alt: "Grace Chen" }],
+  },
+};
 
 export default function AboutPage() {
   return (
@@ -48,10 +61,10 @@ export default function AboutPage() {
           <h2 className="type-label text-ink">CONTACT</h2>
           <p className="mt-3 type-body-2 text-ink">
             <a
-              href="mailto:hello@gracechen.studio"
+              href="mailto:gracechen567@gmail.com"
               className="transition-colors hover:text-ink-muted"
             >
-              hello@gracechen.studio
+              gracechen567@gmail.com
             </a>
           </p>
         </section>

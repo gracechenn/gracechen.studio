@@ -19,7 +19,7 @@ async function notifyOwner(email: string): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return;
   const from = process.env.SNAILMAIL_NOTIFY_FROM ?? "Snail Mail <onboarding@resend.dev>";
-  const to = process.env.SNAILMAIL_NOTIFY_TO ?? "hello@gracechen.studio";
+  const to = process.env.SNAILMAIL_NOTIFY_TO ?? "gracechen567@gmail.com";
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

@@ -3,7 +3,19 @@ import { PageShell } from "@/components/PageShell";
 import { CategoryGallery } from "@/components/artwork/CategoryGallery";
 import { textileColumns } from "@/data/artworkCategories";
 
-export const metadata: Metadata = { title: "Textile" };
+const description =
+  "Textile works by Grace Chen — hand-sewn and quilted fabric pieces that translate her paintings into soft, tactile, large-scale compositions.";
+
+export const metadata: Metadata = {
+  title: "Textile",
+  description,
+  alternates: { canonical: "/textile" },
+  openGraph: {
+    title: "Textile · Grace Chen",
+    description,
+    url: "/textile",
+  },
+};
 
 export default function TextilePage() {
   return (

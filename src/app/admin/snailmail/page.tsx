@@ -5,9 +5,9 @@ import { isKvConfigured } from "@/lib/kv";
 import DeleteSubscriberButton from "@/components/snailmail/DeleteSubscriberButton";
 
 export const dynamic = "force-dynamic";
+// `robots` noindex is inherited from src/app/admin/layout.tsx.
 export const metadata: Metadata = {
   title: "Snail mail admin",
-  robots: { index: false, follow: false },
 };
 
 function formatDate(iso: string): string {

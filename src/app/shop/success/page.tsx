@@ -37,10 +37,10 @@ export default function SuccessPage() {
           <p className="leading-[30px]">
             If you have any questions please contact{" "}
             <a
-              href="mailto:hello@gracechen.studio"
+              href="mailto:gracechen567@gmail.com"
               className="underline transition-opacity hover:opacity-70"
             >
-              hello@gracechen.studio
+              gracechen567@gmail.com
             </a>
             .
           </p>

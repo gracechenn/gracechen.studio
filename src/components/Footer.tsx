@@ -21,7 +21,7 @@ export function Footer() {
           TikTok
         </Link>
         <Link
-          href="mailto:hello@gracechen.studio"
+          href="mailto:gracechen567@gmail.com"
           className="text-ink transition-colors hover:text-ink-muted"
         >
           Contact

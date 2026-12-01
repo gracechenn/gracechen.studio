@@ -6,9 +6,9 @@ import { isKvConfigured } from "@/lib/kv";
 import { updateStock } from "./actions";
 
 export const dynamic = "force-dynamic";
+// `robots` noindex is inherited from src/app/admin/layout.tsx.
 export const metadata: Metadata = {
   title: "Inventory admin",
-  robots: { index: false, follow: false },
 };
 
 export default async function InventoryAdminPage() {

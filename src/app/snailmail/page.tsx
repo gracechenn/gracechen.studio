@@ -2,7 +2,19 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/PageShell";
 import { SnailmailForm } from "@/components/snailmail/SnailmailForm";
 
-export const metadata: Metadata = { title: "Snail mail" };
+const description =
+  "Join the interest list for Grace Chen’s snail mail club — leave your email to be notified when the Splendid Mail Club officially opens to new members.";
+
+export const metadata: Metadata = {
+  title: "Snail mail",
+  description,
+  alternates: { canonical: "/snailmail" },
+  openGraph: {
+    title: "Snail mail · Grace Chen",
+    description,
+    url: "/snailmail",
+  },
+};
 
 export default function SnailmailPage() {
   return (

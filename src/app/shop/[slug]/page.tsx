@@ -17,6 +17,11 @@ export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
+// Production origin, used to build absolute URLs for JSON-LD (which requires
+// fully-qualified URLs). The Metadata object instead uses the root layout's
+// `metadataBase` to resolve its root-relative canonical / OG image paths.
+const SITE_URL = "https://gracechen.studio";
+
 export async function generateMetadata({
   params,
 }: {
@@ -25,10 +30,36 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) return { title: "Not found" };
+
+  const canonical = `/shop/${product.slug}`;
+  const description =
+    product.description ||
+    `${product.title} — a ${product.kind} by Grace Chen.`;
+
   return {
     title: product.title,
-    description: product.description,
-    openGraph: { images: [product.image] },
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      title: `${product.title} · Grace Chen`,
+      description,
+      url: canonical,
+      images: [
+        {
+          url: product.image,
+          width: product.width,
+          height: product.height,
+          alt: product.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.title} · Grace Chen`,
+      description,
+      images: [product.image],
+    },
   };
 }
 
@@ -53,8 +84,44 @@ export default async function ProductPage({
   // ("print" → Prints tab, "original" → Originals tab) on a direct landing.
   const backTab = from === "print" || from === "original" ? from : product.kind;
 
+  // Structured data for the product (absolute URLs required by schema.org).
+  const canonicalUrl = `${SITE_URL}/shop/${product.slug}`;
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    image: `${SITE_URL}${product.image}`,
+    description: product.description,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: product.price,
+      availability: product.sold
+        ? "https://schema.org/SoldOut"
+        : "https://schema.org/InStock",
+      url: canonicalUrl,
+    },
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/shop` },
+      { "@type": "ListItem", position: 3, name: product.title, item: canonicalUrl },
+    ],
+  };
+
   return (
     <PageShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <Container className="pt-8 pb-8">
         <Link
           href={`/shop?tab=${backTab}`}

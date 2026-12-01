@@ -1,9 +1,25 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { ButtonLink } from "@/components/ui/Button";
 import { HomeAltStage } from "@/components/home-alt/HomeAltStage";
 import { homeAltSlides } from "@/data/homeAlt";
+
+const description =
+  "New York–based oil painter Grace Chen — original paintings and hand-signed archival prints of seascapes, gardens, and quiet everyday moments. Explore and shop.";
+
+// Keep the root default title ("Grace Chen"); only enrich description, canonical,
+// and the page-specific OpenGraph (share image inherits the root /og.png).
+export const metadata: Metadata = {
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Grace Chen",
+    description,
+    url: "/",
+  },
+};
 
 export default function Home() {
   return (

@@ -3,7 +3,19 @@ import Image from "next/image";
 import { PageShell } from "@/components/PageShell";
 import { ButtonLink } from "@/components/ui/Button";
 
-export const metadata: Metadata = { title: "Splendid Mail Club" };
+const description =
+  "Join the Splendid Mail Club — each month Grace Chen mails a mini art print of a recent oil painting, a letter, a calendar, and seasonal goodies. US shipping only.";
+
+export const metadata: Metadata = {
+  title: "Splendid Mail Club",
+  description,
+  alternates: { canonical: "/mail-club" },
+  openGraph: {
+    title: "Splendid Mail Club · Grace Chen",
+    description,
+    url: "/mail-club",
+  },
+};
 
 const ROW_PHOTOS = [
   { src: "/assets/mail-club/mail-club-2.jpg", width: 1200, height: 1600 },
@@ -132,10 +144,10 @@ export default function MailClubPage() {
                 You can update it through the email receipt Stripe sends you, or
                 if you run into trouble, email me at{" "}
                 <a
-                  href="mailto:hello@gracechen.studio"
+                  href="mailto:gracechen567@gmail.com"
                   className="transition-colors hover:text-ink-muted"
                 >
-                  hello@gracechen.studio
+                  gracechen567@gmail.com
                 </a>{" "}
                 and I can help update.
               </p>

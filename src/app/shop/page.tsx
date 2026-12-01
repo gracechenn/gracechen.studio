@@ -4,9 +4,18 @@ import { ShopTabs, type AvailabilityMap } from "@/components/shop/ShopTabs";
 import { products } from "@/data/products";
 import { getAllStock, resolveAvailability } from "@/lib/inventory";
 
+const description =
+  "Shop original oil paintings and hand-signed archival prints by Grace Chen — one-of-a-kind originals and open-edition prints, with free local pickup in NYC.";
+
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Original paintings and archival prints by Grace Chen.",
+  description,
+  alternates: { canonical: "/shop" },
+  openGraph: {
+    title: "Shop · Grace Chen",
+    description,
+    url: "/shop",
+  },
 };
 
 // Render at request time so availability reflects live inventory.

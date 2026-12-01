@@ -1,6 +1,6 @@
 import { Container } from "@/components/Container";
 
-const EMAIL = "hello@gracechen.studio";
+const EMAIL = "gracechen567@gmail.com";
 
 const MAILTO =
   `mailto:${EMAIL}?subject=` +
