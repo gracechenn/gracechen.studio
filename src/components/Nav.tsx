@@ -17,9 +17,9 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
- * Breathing room (px) kept between the inline links / cart and the centred
- * wordmark. We collapse into the hamburger this many px BEFORE an actual pixel
- * collision, so the links never crowd the wordmark.
+ * Breathing room (px) kept between the centred links row and the cart pinned on
+ * the right. We collapse into the hamburger this many px BEFORE an actual pixel
+ * collision, so the links never crowd the cart.
  */
 const SAFETY_GAP = 24;
 
@@ -46,6 +46,7 @@ const SECTION_LINKS: SectionLink[] = [
   { label: "EXHIBITIONS", href: "/exhibitions" },
   { label: "ABOUT", href: "/about" },
   { label: "SHOP", href: "/shop" },
+  { label: "SPLENDID MAIL CLUB", href: "/mail-club" },
 ];
 
 /**
@@ -169,13 +170,14 @@ function NavMenuOverlay({ onClose }: { onClose: () => void }) {
  *   away with the page, while only CART stays pinned top-right. Used on the
  *   shop listing so the cart is always reachable while browsing a long grid.
  *
- * The wordmark is always absolutely centred and the cart always sits on the
- * right; only the left slot changes: inline section links when there's room, or
- * the hamburger icon when they'd overlap the wordmark (collapsed). Overlap is
- * measured on the client (see the layout effect below) — not just below a fixed
- * breakpoint. `collapsed` is `null` until mounted so the server and first client
- * paint fall back to the CSS `md:` breakpoint for the left slot, avoiding a
- * hydration mismatch; the measured value then takes over.
+ * Layout is a centred vertical stack: the wordmark on the first line with the
+ * section links on their own horizontally-centred row directly beneath it. The
+ * cart stays pinned top-right and the hamburger top-left. The links collapse
+ * into the hamburger when the centred row can't fit the viewport width without
+ * crowding the cart; collapse is measured on the client (see the layout effect
+ * below) — not just below a fixed breakpoint. `collapsed` is `null` until
+ * mounted so the server and first client paint fall back to the CSS `md:`
+ * breakpoint, avoiding a hydration mismatch; the measured value then takes over.
  */
 export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
   const { count } = useCart();
@@ -184,30 +186,28 @@ export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
 
   const containerRef = useRef<HTMLElement | null>(null);
   const measureLinksRef = useRef<HTMLUListElement | null>(null);
-  const measureWordmarkRef = useRef<HTMLSpanElement | null>(null);
   const measureCartRef = useRef<HTMLSpanElement | null>(null);
 
   useIsomorphicLayoutEffect(() => {
     const container = containerRef.current;
     const links = measureLinksRef.current;
-    const word = measureWordmarkRef.current;
     const cart = measureCartRef.current;
-    if (!container || !links || !word || !cart) return;
+    if (!container || !links || !cart) return;
 
     const measure = () => {
       const styles = window.getComputedStyle(container);
       const padLeft = parseFloat(styles.paddingLeft) || 0;
       const padRight = parseFloat(styles.paddingRight) || 0;
-      // The wordmark is centred on the bar, so each side has half the bar width
-      // minus half the wordmark, minus its padding, as room for its content.
-      const half = container.clientWidth / 2;
-      const wordmarkHalf = word.getBoundingClientRect().width / 2;
-      const leftRoom = half - wordmarkHalf - padLeft - SAFETY_GAP;
-      const rightRoom = half - wordmarkHalf - padRight - SAFETY_GAP;
-      setCollapsed(
-        links.getBoundingClientRect().width > leftRoom ||
-          cart.getBoundingClientRect().width > rightRoom,
-      );
+      // The links sit on their own horizontally-centred row beneath the
+      // wordmark. The cart is pinned to the right edge, so the centred row has
+      // to clear the cart on BOTH sides (by symmetry) plus the padding and the
+      // safety gap — i.e. each side reserves padding + cart + gap.
+      const sideReserve =
+        Math.max(padLeft, padRight) +
+        cart.getBoundingClientRect().width +
+        SAFETY_GAP;
+      const available = container.clientWidth - 2 * sideReserve;
+      setCollapsed(links.getBoundingClientRect().width > available);
     };
 
     measure();
@@ -215,7 +215,6 @@ export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
     const ro = new ResizeObserver(measure);
     ro.observe(container);
     ro.observe(links);
-    ro.observe(word);
     ro.observe(cart);
     window.addEventListener("resize", measure);
 
@@ -230,14 +229,15 @@ export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
   const pick = <T,>(baseline: T, expanded: T, whenCollapsed: T): T =>
     collapsed === null ? baseline : collapsed ? whenCollapsed : expanded;
 
-  // Section links, left-aligned when expanded (hidden once collapsed).
+  // Section links, centred on their own row beneath the wordmark (hidden once
+  // collapsed).
   const sectionLinks = (
     <ul
       className={`${pick(
         "hidden md:flex",
         "flex",
         "hidden",
-      )} items-center gap-[38px] type-label`}
+      )} items-center justify-center gap-[38px] type-label`}
     >
       {SECTION_LINKS.map((link) => (
         <li key={link.href}>
@@ -252,14 +252,10 @@ export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
     </ul>
   );
 
-  // Wordmark: always absolutely centred, in every state. Only the left slot
-  // changes between states (inline links when expanded, hamburger when
-  // collapsed); the wordmark stays centred and the cart stays on the right.
+  // Wordmark: the first line of the centred vertical stack. Its own flex-column
+  // container (items-center) centres it horizontally, with the links row below.
   const wordmark = (
-    <Link
-      href="/"
-      className="type-wordmark whitespace-nowrap absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-    >
+    <Link href="/" className="type-wordmark whitespace-nowrap">
       Grace Chen
     </Link>
   );
@@ -310,9 +306,6 @@ export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
           <li key={link.href}>{link.label}</li>
         ))}
       </ul>
-      <span ref={measureWordmarkRef} className="type-wordmark whitespace-nowrap">
-        Grace Chen
-      </span>
       <span ref={measureCartRef} className="whitespace-nowrap type-label">
         CART ({count})
       </span>
@@ -322,15 +315,16 @@ export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
   if (cartOnlyFixed) {
     return (
       <>
-        {/* Links (left) + centred wordmark: positioned at the top of the page
-            (absolute), so they scroll away as the grid scrolls. */}
+        {/* Centred vertical stack (wordmark over links) positioned at the top
+            of the page (absolute), so it scrolls away as the grid scrolls. The
+            hamburger is pinned top-left; CART lives in the fixed layer below. */}
         <div
           ref={containerRef as RefObject<HTMLDivElement>}
-          className="absolute inset-x-0 top-0 z-40 flex h-[77px] items-center px-6"
+          className="absolute inset-x-0 top-0 z-40 flex h-[77px] flex-col items-center justify-center gap-[28px] px-6"
         >
+          {wordmark}
           {sectionLinks}
-          <div className="flex items-center gap-2">
-            {wordmark}
+          <div className="absolute left-6 top-1/2 -translate-y-1/2">
             {menuButton}
           </div>
         </div>
@@ -355,14 +349,18 @@ export function Nav({ cartOnlyFixed = false }: { cartOnlyFixed?: boolean }) {
     <header className="fixed inset-x-0 top-0 z-50 w-full">
       <nav
         ref={containerRef}
-        className="relative flex h-[77px] items-center px-6"
+        className="relative flex h-[77px] flex-col items-center justify-center gap-[28px] px-6"
       >
+        {/* Centred vertical stack: wordmark on the first line, section links on
+            their own centred row beneath it. */}
+        {wordmark}
         {sectionLinks}
-        <div className="flex items-center gap-2">
-          {wordmark}
+        {/* Hamburger pinned top-left (only shown once the links collapse). */}
+        <div className="absolute left-6 top-1/2 -translate-y-1/2">
           {menuButton}
         </div>
-        <div className="ml-auto flex items-center gap-8">
+        {/* Cart pinned top-right. */}
+        <div className="absolute right-6 top-1/2 -translate-y-1/2">
           {cartLink}
         </div>
         {measurer}

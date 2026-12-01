@@ -41,6 +41,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# large source media (originals kept locally, not committed)
+/Splendid mail club/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
