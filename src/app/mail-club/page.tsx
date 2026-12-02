@@ -141,8 +141,16 @@ export default function MailClubPage() {
                 <span className="hidden group-open:inline">&minus;</span>
               </summary>
               <p className="mt-1 pb-3 type-body-2 text-ink-muted">
-                You can update it through the email receipt Stripe sends you, or
-                if you run into trouble, email me at{" "}
+                You can update it anytime through the{" "}
+                <a
+                  href="https://billing.stripe.com/p/login/aFacMY3gW6w4fUx61t9fW00"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline transition-colors hover:text-ink-muted"
+                >
+                  customer portal
+                </a>
+                , or if you run into trouble, email me at{" "}
                 <a
                   href="mailto:gracechen567@gmail.com"
                   className="transition-colors hover:text-ink-muted"
